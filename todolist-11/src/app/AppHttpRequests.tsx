@@ -1,44 +1,43 @@
 import {
    type ChangeEvent,
    type CSSProperties,
-   useCallback,
    useEffect,
    useState,
 } from "react";
 import Checkbox from "@mui/material/Checkbox";
 import { CreateItemForm, EditableSpan } from "@/common/components";
-import { Todolist } from "@/features/todolists/api/todolistApi.types";
-import { todolistApi } from "@/features/todolists/api/todolistApi";
+import { Todolist } from "@/features/todolists/api/todolistsApi.types";
+import { todolistApi } from "@/features/todolists/api/todolistsApi";
 
 export const AppHttpRequests = () => {
    const [todolists, setTodolists] = useState<Todolist[]>([]);
    const [tasks, setTasks] = useState<any>({});
 
    useEffect(() => {
-      todolistApi.getTodolists().then((res) => setTodolists(res.data));
+      todolistApi.getTodolists().then((todolists) => setTodolists(todolists))
    }, []);
 
    const createTodolist = (title: string) => {
-      todolistApi.createTodolist(title).then((res) => {
-         const newTodolist = res.data.data.item;
-         setTodolists([newTodolist, ...todolists]);
-      });
+      todolistApi.createTodolist(title)
+         .then((todolist) => setTodolists([todolist, ...todolists]));
    };
 
    const deleteTodolist = (id: string) => {
-      todolistApi.deleteTodolist(id).then(() => {
-         setTodolists(todolists.filter((t) => t.id !== id));
+      todolistApi.deleteTodolist(id).then((status) => {
+         if (status === 204) {
+            const newTodolists = todolists.filter(
+               (todolist) => todolist.id !== id
+            );
+            setTodolists(newTodolists);
+         }
       });
    };
 
    const changeTodolistTitle = (id: string, title: string) => {
-      todolistApi.changeTodolistTitle({ id, title }).then(() => {
-         setTodolists(
-            todolists.map((todolist) =>
-               todolist.id === id ? { ...todolist, title } : todolist
-            )
-         );
-      });
+      todolistApi.changeTodolistTitle({id, title})
+      .then((updateTodolist) => {
+         setTodolists(todolists.map(todolist => todolist.id === id? updateTodolist : todolist))
+      })
    };
 
    const createTask = (todolistId: string, title: string) => {};
@@ -52,7 +51,7 @@ export const AppHttpRequests = () => {
    return (
       <div style={{ margin: "20px" }}>
          <CreateItemForm onCreateItem={createTodolist} />
-         {todolists.map((todolist: Todolist) => (
+         {todolists.map((todolist) => (
             <div key={todolist.id} style={container}>
                <div>
                   <EditableSpan

@@ -1,2 +1,2 @@
-export { useAppDispatch } from './useAppDispatch'
-export { useAppSelector } from './useAppSelector'
+export * from "./useAppSelector"
+export * from "./useAppDispatch"
