@@ -1,35 +1,31 @@
 import { CreateItemForm, EditableSpan } from "@/common/components"
-import { todolistsApi } from "@/features/todolists/api/todolistsApi"
-import type { Todolist } from "@/features/todolists/api/todolistsApi.types"
-import { type ChangeEvent, type CSSProperties, useEffect, useState } from "react"
-import Checkbox from "@mui/material/Checkbox"
+import { TaskStatus } from "@/common/enums"
 import { tasksApi } from "@/features/todolists/api/tasksApi"
 import { DomainTask, UpdateTaskModel } from "@/features/todolists/api/tasksApi.types"
-import { TaskStatus } from "@/common/enums"
+import { todolistsApi } from "@/features/todolists/api/todolistsApi"
+import type { Todolist } from "@/features/todolists/api/todolistsApi.types"
+import Checkbox from "@mui/material/Checkbox"
+import { type ChangeEvent, type CSSProperties, useEffect, useState } from "react"
 
 export const AppHttpRequests = () => {
   const [todolists, setTodolists] = useState<Todolist[]>([])
   const [tasks, setTasks] = useState<Record<string, DomainTask[]>>({})
 
   useEffect(() => {
-    todolistsApi.getTodolists().then((res) => {
-      const todolists = res.data
+    todolistsApi.getTodolists().then((todolists) => {
       setTodolists(todolists)
-      todolists.forEach(todolist => {
-        tasksApi.getTasks(todolist.id).then(res => {
-          // setTasks({...tasks, [todolist.id]: res.data.items}) //ошибка
-          setTasks(tasks => ({...tasks, [todolist.id]: res.data.items}))
-          //setTasks(tasks => {return{...tasks, [todolist.id]: res.data.items}})
+      todolists.forEach((todolist) => {
+        tasksApi.getTasks(todolist.id).then((todolistTasks) => {
+          setTasks((tasks) => ({ ...tasks, [todolist.id]: todolistTasks }))
         })
       })
     })
   }, [])
 
   const createTodolist = (title: string) => {
-    todolistsApi.createTodolist(title).then((res) => {
-      const newTodolist = res.data.data.item
+    todolistsApi.createTodolist(title).then((newTodolist) => {
       setTodolists([newTodolist, ...todolists])
-      setTasks({...tasks, [res.data.data.item.id]: []})
+      setTasks({ [newTodolist.id]: [], ...tasks })
     })
   }
 
@@ -38,61 +34,45 @@ export const AppHttpRequests = () => {
   }
 
   const changeTodolistTitle = (id: string, title: string) => {
-    todolistsApi.changeTodolistTitle({ id, title }).then(() => {
-      setTodolists(todolists.map((todolist) => (todolist.id === id ? { ...todolist, title } : todolist)))
+    todolistsApi.changeTodolistTitle({ id, title }).then((updatedTodolist) => {
+      setTodolists(todolists.map((todolist) => (todolist.id === id ? updatedTodolist : todolist)))
     })
   }
 
   const createTask = (todolistId: string, title: string) => {
-    tasksApi.createTask({todolistId, title}).then(res => {
-      setTasks({...tasks,
-        [todolistId]: [res.data.data.item, ...tasks[todolistId]]
-      });
+    tasksApi.createTask(todolistId, title).then((task) => {
+      setTasks({ ...tasks, [todolistId]: [task, ...tasks[todolistId]] })
     })
   }
 
   const deleteTask = (todolistId: string, taskId: string) => {
-    tasksApi.deleteTask({todolistId, taskId}).then(() => {
-      setTasks({...tasks,
-        [todolistId]: tasks[todolistId].filter(t => t.id !== taskId)
+    tasksApi
+      .deleteTask(todolistId, taskId)
+      .then(() => setTasks({ ...tasks, [todolistId]: tasks[todolistId].filter((el) => el.id !== taskId) }))
+  }
+
+  const changeTaskStatus = (e: ChangeEvent<HTMLInputElement>, task: DomainTask) => {
+    const todolistId = task.todolistId
+    const model: UpdateTaskModel = {
+      status: e.target.checked ? TaskStatus.Completed : TaskStatus.New,
+    }
+    tasksApi.updateTask({ todolistId, taskId: task.id, model }).then((updatedTask) => {
+      setTasks({
+        ...tasks,
+        [todolistId]: tasks[todolistId].map((el) => (el.id === task.id ? updatedTask : el)),
       })
     })
   }
 
-  const changeTaskStatus = (e: ChangeEvent<HTMLInputElement>, task: DomainTask) => {
-    const todolistId = task.todoListId
-
-    const model: UpdateTaskModel = {
-      description: task.description,
-      title: task.title,
-      status: e.target.checked? TaskStatus.Completed : TaskStatus.New,
-      priority: task.priority,
-      startDate: task.startDate,
-      deadline: task.deadline
-    }
-
-    tasksApi.changeTaskStatus({todolistId, taskId: task.id, model}).then(() => {
-        setTasks({...tasks,
-          [todolistId]: tasks[todolistId].map(t => t.id === task.id? {...t, ...model} : t)
-        })
-    })
-  }
-
   const changeTaskTitle = (task: DomainTask, title: string) => {
-    const todolistId = task.todoListId
-
+    const todolistId = task.todolistId
     const model: UpdateTaskModel = {
-      description: task.description,
       title: title,
-      status: task.status,
-      priority: task.priority,
-      startDate: task.startDate,
-      deadline: task.deadline
     }
-
-    tasksApi.changeTaskTitle({todolistId, taskId: task.id, model}).then(() => {
-      setTasks({...tasks,
-        [todolistId]: tasks[todolistId].map(t => t.id === task.id? {...t,...model} : t)
+    tasksApi.updateTask({ todolistId, taskId: task.id, model }).then((updatedTask) => {
+      setTasks({
+        ...tasks,
+        [todolistId]: tasks[todolistId].map((el) => (el.id === task.id ? updatedTask : el)),
       })
     })
   }
@@ -124,7 +104,7 @@ const container: CSSProperties = {
   border: "1px solid black",
   margin: "20px 0",
   padding: "10px",
-  width: "330px",
+  width: "300px",
   display: "flex",
   justifyContent: "space-between",
   flexDirection: "column",

@@ -3,9 +3,8 @@ import TextField from "@mui/material/TextField"
 import AddBoxIcon from "@mui/icons-material/AddBox"
 import IconButton from "@mui/material/IconButton"
 
-export type Props = {
+type Props = {
   onCreateItem: (title: string) => void
-  initialError?: string | null;
 }
 
 export const CreateItemForm = ({ onCreateItem }: Props) => {
@@ -13,7 +12,6 @@ export const CreateItemForm = ({ onCreateItem }: Props) => {
   const [error, setError] = useState<string | null>(null)
 
   const createItemHandler = () => {
-    console.log('click')
     const trimmedTitle = title.trim()
     if (trimmedTitle !== "") {
       onCreateItem(trimmedTitle)

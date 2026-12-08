@@ -1,19 +1,37 @@
 import { instance } from "@/common/instance"
-import type { BaseResponse } from "@/common/types"
-import type { Todolist } from "./todolistsApi.types"
+import type { ApiResource, BaseResponse } from "@/common/types"
+import type { Todolist, TodolistAttributes } from "@/features/todolists/api/todolistsApi.types"
+
+const toTodolist = ({ id, attributes }: ApiResource<TodolistAttributes>): Todolist => ({
+  id,
+  ...attributes,
+})
 
 export const todolistsApi = {
   getTodolists() {
-    return instance.get<Todolist[]>("/todo-lists")
+    return instance
+      .get<BaseResponse<ApiResource<TodolistAttributes>[]>>("/boards/my")
+      .then((res) => res.data.data.map(toTodolist))
   },
   changeTodolistTitle(payload: { id: string; title: string }) {
     const { id, title } = payload
-    return instance.put<BaseResponse>(`/todo-lists/${id}`, { title })
+    return instance
+      .patch<BaseResponse<ApiResource<TodolistAttributes>>>(`/boards/${id}`, {
+        data: {
+          type: "boards",
+          attributes: { title },
+        },
+      })
+      .then((res) => toTodolist(res.data.data))
   },
   createTodolist(title: string) {
-    return instance.post<BaseResponse<{ item: Todolist }>>("/todo-lists", { title })
+    return instance
+      .post<BaseResponse<ApiResource<TodolistAttributes>>>("/boards", {
+        data: { type: "boards", attributes: { title } },
+      })
+      .then((res) => toTodolist(res.data.data))
   },
   deleteTodolist(id: string) {
-    return instance.delete<BaseResponse>(`/todo-lists/${id}`)
+    return instance.delete(`/boards/${id}`)
   },
 }
