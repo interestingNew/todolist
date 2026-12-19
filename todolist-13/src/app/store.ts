@@ -1,9 +1,7 @@
-import { tasksSlice } from './../features/todolists/model/tasks-slice';
-import { combineReducers, configureStore } from "@reduxjs/toolkit"
+import { configureStore } from "@reduxjs/toolkit"
 import { appReducer, appSlice } from "./app-slice"
-import { tasksReducer } from "@/features/todolists/model/tasks-slice"
+import { tasksReducer, tasksSlice } from "@/features/todolists/model/tasks-slice"
 import { todolistsReducer, todolistsSlice } from "@/features/todolists/model/todolists-slice"
-
 
 // создание store
 export const store = configureStore({

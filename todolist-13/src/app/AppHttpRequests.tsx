@@ -12,20 +12,18 @@ export const AppHttpRequests = () => {
   const [tasks, setTasks] = useState<Record<string, DomainTask[]>>({})
 
   useEffect(() => {
-    todolistsApi.getTodolists().then((res) => {
-      const todolists = res.data
+    todolistsApi.getTodolists().then((todolists) => {
       setTodolists(todolists)
       todolists.forEach((todolist) => {
-        tasksApi.getTasks(todolist.id).then((res) => {
-          setTasks((prevTasksState) => ({ ...prevTasksState, [todolist.id]: res.data.items }))
+        tasksApi.getTasks(todolist.id).then((tasks) => {
+          setTasks((prevTasksState) => ({ ...prevTasksState, [todolist.id]: tasks }))
         })
       })
     })
   }, [])
 
   const createTodolist = (title: string) => {
-    todolistsApi.createTodolist(title).then((res) => {
-      const newTodolist = res.data.data.item
+    todolistsApi.createTodolist(title).then((newTodolist) => {
       setTodolists([newTodolist, ...todolists])
       setTasks({ ...tasks, [newTodolist.id]: [] })
     })
@@ -40,14 +38,13 @@ export const AppHttpRequests = () => {
   }
 
   const changeTodolistTitle = (id: string, title: string) => {
-    todolistsApi.changeTodolistTitle({ id, title }).then(() => {
-      setTodolists(todolists.map((todolist) => (todolist.id === id ? { ...todolist, title } : todolist)))
+    todolistsApi.changeTodolistTitle({ id, title }).then((updatedTodolist) => {
+      setTodolists(todolists.map((todolist) => (todolist.id === id ? updatedTodolist : todolist)))
     })
   }
 
   const createTask = (todolistId: string, title: string) => {
-    tasksApi.createTask({ todolistId, title }).then((res) => {
-      const newTask = res.data.data.item
+    tasksApi.createTask({ todolistId, title }).then((newTask) => {
       setTasks({ ...tasks, [todolistId]: [newTask, ...tasks[todolistId]] })
     })
   }
@@ -59,36 +56,26 @@ export const AppHttpRequests = () => {
   }
 
   const changeTaskStatus = (e: ChangeEvent<HTMLInputElement>, task: DomainTask) => {
-    const todolistId = task.todoListId
+    const todolistId = task.todolistId
 
     const model: UpdateTaskModel = {
-      description: task.description,
-      title: task.title,
-      priority: task.priority,
-      startDate: task.startDate,
-      deadline: task.deadline,
       status: e.target.checked ? TaskStatus.Completed : TaskStatus.New,
     }
 
-    tasksApi.updateTask({ todolistId, taskId: task.id, model }).then(() => {
-      setTasks({ ...tasks, [todolistId]: tasks[todolistId].map((t) => (t.id === task.id ? { ...t, ...model } : t)) })
+    tasksApi.updateTask({ todolistId, taskId: task.id, model }).then((updatedTask) => {
+      setTasks({ ...tasks, [todolistId]: tasks[todolistId].map((el) => (el.id === task.id ? updatedTask : el)) })
     })
   }
 
   const changeTaskTitle = (task: any, title: string) => {
-    const todolistId = task.todoListId
+    const todolistId = task.todolistId
 
     const model: UpdateTaskModel = {
-      description: task.description,
-      status: task.status,
-      priority: task.priority,
-      startDate: task.startDate,
-      deadline: task.deadline,
       title,
     }
 
-    tasksApi.updateTask({ todolistId, taskId: task.id, model }).then(() => {
-      setTasks({ ...tasks, [todolistId]: tasks[todolistId].map((t) => (t.id === task.id ? { ...t, ...model } : t)) })
+    tasksApi.updateTask({ todolistId, taskId: task.id, model }).then((updatedTask) => {
+      setTasks({ ...tasks, [todolistId]: tasks[todolistId].map((t) => (t.id === task.id ? updatedTask : t)) })
     })
   }
 
@@ -119,7 +106,7 @@ const container: CSSProperties = {
   border: "1px solid black",
   margin: "20px 0",
   padding: "10px",
-  width: "330px",
+  width: "300px",
   display: "flex",
   justifyContent: "space-between",
   flexDirection: "column",

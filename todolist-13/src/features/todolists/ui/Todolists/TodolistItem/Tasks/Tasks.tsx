@@ -1,11 +1,11 @@
 import { useAppSelector } from "@/common/hooks"
-import { selectTasks } from "@/features/todolists/model/tasks-selectors"
-import type { DomainTodolist } from "@/features/todolists/model/todolists-slice"
+import { selectTasks } from "@/features/todolists/model/tasks-slice"
+import type { Todolist } from "@/features/todolists/api/todolistsApi.types"
 import { TaskItem } from "./TaskItem/TaskItem"
 import List from "@mui/material/List"
 
 type Props = {
-  todolist: DomainTodolist
+  todolist: Todolist
 }
 
 export const Tasks = ({ todolist }: Props) => {
@@ -27,11 +27,7 @@ export const Tasks = ({ todolist }: Props) => {
       {filteredTasks?.length === 0 ? (
         <p>Тасок нет</p>
       ) : (
-        <List>
-          {filteredTasks?.map((task) => (
-            <TaskItem key={task.id} task={task} todolistId={id} />
-          ))}
-        </List>
+        <List>{filteredTasks?.map((task) => <TaskItem key={task.id} task={task} todolistId={id} />)}</List>
       )}
     </>
   )
