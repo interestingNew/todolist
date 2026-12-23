@@ -5,11 +5,11 @@ export const appSlice = createSlice({
   name: "app",
   initialState: {
     themeMode: "light" as ThemeMode,
-    status: "idle" as RequestStatus
+    status: "idle" as RequestStatus,
   },
   selectors: {
     selectThemeMode: (state) => state.themeMode,
-    selectStatus: (state) => state.status
+    selectStatus: (state) => state.status,
   },
   reducers: (create) => ({
     changeThemeModeAC: create.reducer<{ themeMode: ThemeMode }>((state, action) => {
@@ -17,7 +17,7 @@ export const appSlice = createSlice({
     }),
     setAppStatusAC: create.reducer<{ status: RequestStatus }>((state, action) => {
       state.status = action.payload.status
-    })
+    }),
   }),
 })
 

@@ -1,4 +1,4 @@
-import { EditableSpan } from "@/common/components"
+import { EditableSpan } from "@/common/components/EditableSpan/EditableSpan"
 import { useAppDispatch } from "@/common/hooks"
 import {
   changeTodolistTitleTC,

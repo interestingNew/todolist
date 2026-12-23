@@ -1,4 +1,4 @@
-import { changeThemeModeAC, selectStatus, selectThemeMode } from "@/app/app-slice.ts"
+import { changeThemeModeAC, selectStatus, selectThemeMode } from "@/app/app-slice"
 import { useAppDispatch, useAppSelector } from "@/common/hooks"
 import { containerSx } from "@/common/styles"
 import { getTheme } from "@/common/theme"
@@ -38,9 +38,7 @@ export const Header = () => {
           </div>
         </Container>
       </Toolbar>
-      {
-        status === 'loading' && <LinearProgress />
-      }
+      {status === "loading" && <LinearProgress />}
     </AppBar>
   )
 }

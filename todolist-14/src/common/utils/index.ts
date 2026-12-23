@@ -1,1 +1,1 @@
-import { createAppSlice } from "./createAppSlice";
+export { createAppSlice } from "./createAppSlice"
