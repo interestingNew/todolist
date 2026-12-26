@@ -6,12 +6,12 @@ export const appSlice = createSlice({
   initialState: {
     themeMode: "light" as ThemeMode,
     status: "idle" as RequestStatus,
-    error: null as string | null
+    error: null as string | null,
   },
   selectors: {
     selectThemeMode: (state) => state.themeMode,
     selectAppStatus: (state) => state.status,
-    selectAppError: (state) => state.error
+    selectError: (state) => state.error,
   },
   reducers: (create) => ({
     changeThemeModeAC: create.reducer<{ themeMode: ThemeMode }>((state, action) => {
@@ -22,11 +22,11 @@ export const appSlice = createSlice({
     }),
     setAppErrorAC: create.reducer<{ error: string | null }>((state, action) => {
       state.error = action.payload.error
-    })
+    }),
   }),
 })
 
-export const { selectThemeMode, selectAppStatus, selectAppError } = appSlice.selectors
+export const { selectThemeMode, selectAppStatus, selectError } = appSlice.selectors
 export const { changeThemeModeAC, setAppStatusAC, setAppErrorAC } = appSlice.actions
 export const appReducer = appSlice.reducer
 

@@ -18,8 +18,8 @@ beforeEach(() => {
   todolistId2 = nanoid()
 
   startState = [
-    { id: todolistId1, title: "What to learn", addedDate: "", order: 0, filter: "all", entityStatus: 'idle' },
-    { id: todolistId2, title: "What to buy", addedDate: "", order: 0, filter: "all", entityStatus: 'idle' },
+    { id: todolistId1, title: "What to learn", addedAt: "", order: 0, filter: "all", entityStatus: "idle" },
+    { id: todolistId2, title: "What to buy", addedAt: "", order: 0, filter: "all", entityStatus: "idle" },
   ]
 })
 
@@ -35,7 +35,7 @@ test("correct todolist should be deleted", () => {
 
 test("correct todolist should be created", () => {
   const title = "New todolist"
-  const todolist = { id: "todolistId3", title, addedDate: "", order: 0 }
+  const todolist = { id: "todolistId3", title, addedAt: "", order: 0 }
   const endState = todolistsReducer(startState, createTodolistTC.fulfilled({ todolist }, "requestId", title))
 
   expect(endState.length).toBe(3)

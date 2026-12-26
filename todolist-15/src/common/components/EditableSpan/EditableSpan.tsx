@@ -12,7 +12,7 @@ export const EditableSpan = ({ value, onChange, disabled }: Props) => {
   const [isEditMode, setIsEditMode] = useState(false)
 
   const turnOnEditMode = () => {
-    if(!disabled) {
+    if (!disabled) {
       setIsEditMode(true)
     }
   }

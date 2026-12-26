@@ -1,6 +1,6 @@
 import { EditableSpan } from "@/common/components/EditableSpan/EditableSpan"
 import { TaskStatus } from "@/common/enums"
-import { useAppDispatch } from "@/common/hooks"
+import { useAppDispatch, useAppSelector } from "@/common/hooks"
 import type { DomainTask } from "@/features/todolists/api/tasksApi.types"
 import { deleteTaskTC, updateTaskTC } from "@/features/todolists/model/tasks-slice"
 import DeleteIcon from "@mui/icons-material/Delete"
@@ -9,6 +9,7 @@ import IconButton from "@mui/material/IconButton"
 import ListItem from "@mui/material/ListItem"
 import type { ChangeEvent } from "react"
 import { getListItemSx } from "./TaskItem.styles"
+import { selectAppStatus } from "@/app/app-slice"
 import { DomainTodolist } from "@/features/todolists/model/todolists-slice"
 
 type Props = {
@@ -17,18 +18,19 @@ type Props = {
 }
 
 export const TaskItem = ({ task, todolist }: Props) => {
+  const { id, entityStatus } = todolist
+
   const dispatch = useAppDispatch()
-  const DISABLED = todolist.entityStatus === 'loading'
 
   const deleteTask = () => {
-    dispatch(deleteTaskTC({ todolistId: todolist.id, taskId: task.id }))
+    dispatch(deleteTaskTC({ todolistId: id, taskId: task.id }))
   }
 
   const changeTaskStatus = (e: ChangeEvent<HTMLInputElement>) => {
     const newStatusValue = e.currentTarget.checked
     dispatch(
       updateTaskTC({
-        todolistId: todolist.id,
+        todolistId: id,
         taskId: task.id,
         domainModel: { status: newStatusValue ? TaskStatus.Completed : TaskStatus.New },
       }),
@@ -36,7 +38,7 @@ export const TaskItem = ({ task, todolist }: Props) => {
   }
 
   const changeTaskTitle = (title: string) => {
-    dispatch(updateTaskTC({ todolistId: todolist.id, taskId: task.id, domainModel: { title } }))
+    dispatch(updateTaskTC({ todolistId: id, taskId: task.id, domainModel: { title } }))
   }
 
   const isTaskCompleted = task.status === TaskStatus.Completed
@@ -44,10 +46,10 @@ export const TaskItem = ({ task, todolist }: Props) => {
   return (
     <ListItem sx={getListItemSx(isTaskCompleted)}>
       <div>
-        <Checkbox checked={isTaskCompleted} onChange={changeTaskStatus} disabled={DISABLED}/>
-        <EditableSpan value={task.title} onChange={changeTaskTitle} disabled={DISABLED}/>
+        <Checkbox checked={isTaskCompleted} onChange={changeTaskStatus} disabled={entityStatus === "loading"} />
+        <EditableSpan value={task.title} onChange={changeTaskTitle} disabled={entityStatus === "loading"} />
       </div>
-      <IconButton onClick={deleteTask} disabled={DISABLED}>
+      <IconButton onClick={deleteTask} disabled={entityStatus === "loading"}>
         <DeleteIcon />
       </IconButton>
     </ListItem>

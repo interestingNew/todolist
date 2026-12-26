@@ -1,7 +1,7 @@
 import "./App.css"
 import { selectThemeMode } from "@/app/app-slice"
 import { Main } from "@/app/Main"
-import { ErrorSnackbar } from "@/common/components/ErrorSnackbar/ErrorSnackbar"
+import { ErrorSnackbar } from "@/common/components"
 import { Header } from "@/common/components/Header/Header"
 import { useAppSelector } from "@/common/hooks"
 import { getTheme } from "@/common/theme"
@@ -24,4 +24,3 @@ export const App = () => {
     </ThemeProvider>
   )
 }
-

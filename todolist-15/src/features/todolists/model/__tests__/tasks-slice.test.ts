@@ -7,9 +7,9 @@ import { createTodolistTC, deleteTodolistTC } from "../todolists-slice"
 let startState: TasksState = {}
 
 const taskDefaultValues = {
-  description: "",
   deadline: "",
-  addedDate: "",
+  addedAt: "",
+  updatedAt: "",
   startDate: "",
   priority: TaskPriority.Low,
   order: 0,
@@ -18,14 +18,14 @@ const taskDefaultValues = {
 beforeEach(() => {
   startState = {
     todolistId1: [
-      { id: "1", title: "CSS", status: TaskStatus.New, todoListId: "todolistId1", ...taskDefaultValues },
-      { id: "2", title: "JS", status: TaskStatus.Completed, todoListId: "todolistId1", ...taskDefaultValues },
-      { id: "3", title: "React", status: TaskStatus.New, todoListId: "todolistId1", ...taskDefaultValues },
+      { id: "1", title: "CSS", status: TaskStatus.New, todolistId: "todolistId1", ...taskDefaultValues },
+      { id: "2", title: "JS", status: TaskStatus.Completed, todolistId: "todolistId1", ...taskDefaultValues },
+      { id: "3", title: "React", status: TaskStatus.New, todolistId: "todolistId1", ...taskDefaultValues },
     ],
     todolistId2: [
-      { id: "1", title: "bread", status: TaskStatus.New, todoListId: "todolistId2", ...taskDefaultValues },
-      { id: "2", title: "milk", status: TaskStatus.Completed, todoListId: "todolistId2", ...taskDefaultValues },
-      { id: "3", title: "tea", status: TaskStatus.New, todoListId: "todolistId2", ...taskDefaultValues },
+      { id: "1", title: "bread", status: TaskStatus.New, todolistId: "todolistId2", ...taskDefaultValues },
+      { id: "2", title: "milk", status: TaskStatus.Completed, todolistId: "todolistId2", ...taskDefaultValues },
+      { id: "3", title: "tea", status: TaskStatus.New, todolistId: "todolistId2", ...taskDefaultValues },
     ],
   }
 })
@@ -45,37 +45,37 @@ test("correct task should be deleted", () => {
         id: "1",
         title: "CSS",
         status: TaskStatus.New,
-        description: "",
         deadline: "",
-        addedDate: "",
+        addedAt: "",
+        updatedAt: "",
         startDate: "",
         priority: TaskPriority.Low,
         order: 0,
-        todoListId: "todolistId1",
+        todolistId: "todolistId1",
       },
       {
         id: "2",
         title: "JS",
         status: TaskStatus.Completed,
-        description: "",
         deadline: "",
-        addedDate: "",
+        addedAt: "",
+        updatedAt: "",
         startDate: "",
         priority: TaskPriority.Low,
         order: 0,
-        todoListId: "todolistId1",
+        todolistId: "todolistId1",
       },
       {
         id: "3",
         title: "React",
         status: TaskStatus.New,
-        description: "",
         deadline: "",
-        addedDate: "",
+        addedAt: "",
+        updatedAt: "",
         startDate: "",
         priority: TaskPriority.Low,
         order: 0,
-        todoListId: "todolistId1",
+        todolistId: "todolistId1",
       },
     ],
     todolistId2: [
@@ -83,25 +83,25 @@ test("correct task should be deleted", () => {
         id: "1",
         title: "bread",
         status: TaskStatus.New,
-        description: "",
         deadline: "",
-        addedDate: "",
+        addedAt: "",
+        updatedAt: "",
         startDate: "",
         priority: TaskPriority.Low,
         order: 0,
-        todoListId: "todolistId2",
+        todolistId: "todolistId2",
       },
       {
         id: "3",
         title: "tea",
         status: TaskStatus.New,
-        description: "",
         deadline: "",
-        addedDate: "",
+        addedAt: "",
+        updatedAt: "",
         startDate: "",
         priority: TaskPriority.Low,
         order: 0,
-        todoListId: "todolistId2",
+        todolistId: "todolistId2",
       },
     ],
   })
@@ -112,13 +112,13 @@ test("correct task should be created at correct array", () => {
     id: nanoid(),
     title: "juice",
     status: TaskStatus.New,
-    description: "",
     deadline: "",
-    addedDate: "",
+    addedAt: "",
+    updatedAt: "",
     startDate: "",
     priority: TaskPriority.Low,
     order: 0,
-    todoListId: "todolistId2",
+    todolistId: "todolistId2",
   }
   const endState = tasksReducer(
     startState,
@@ -137,13 +137,13 @@ test("correct task should change its status", () => {
     id: "2",
     title: "milk",
     status: TaskStatus.New,
-    description: "",
     deadline: "",
-    addedDate: "",
+    addedAt: "",
+    updatedAt: "",
     startDate: "",
     priority: TaskPriority.Low,
     order: 0,
-    todoListId: "todolistId2",
+    todolistId: "todolistId2",
   }
   const endState = tasksReducer(
     startState,
@@ -163,13 +163,13 @@ test("correct task should change its title", () => {
     id: "2",
     title: "coffee",
     status: TaskStatus.Completed,
-    description: "",
     deadline: "",
-    addedDate: "",
+    addedAt: "",
+    updatedAt: "",
     startDate: "",
     priority: TaskPriority.Low,
     order: 0,
-    todoListId: "todolistId2",
+    todolistId: "todolistId2",
   }
   const endState = tasksReducer(
     startState,
@@ -186,7 +186,8 @@ test("correct task should change its title", () => {
 
 test("array should be created for new todolist", () => {
   const title = "New todolist"
-  const todolist = { id: "todolistId3", title, addedDate: "", order: 0 }
+  const todolist = { id: "todolistId3", title, addedAt: "",
+    updatedAt: "", order: 0 }
   const endState = tasksReducer(startState, createTodolistTC.fulfilled({ todolist }, "requestId", title))
 
   const keys = Object.keys(endState)

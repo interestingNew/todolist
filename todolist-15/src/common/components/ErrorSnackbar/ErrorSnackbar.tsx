@@ -1,19 +1,16 @@
-import Snackbar from "@mui/material/Snackbar"
 import Alert from "@mui/material/Alert"
-import { SyntheticEvent } from "react"
-import { selectAppError, setAppErrorAC } from "@/app/app-slice"
+import Snackbar from "@mui/material/Snackbar"
 import { useAppDispatch, useAppSelector } from "@/common/hooks"
+import { selectError, setAppErrorAC } from "@/app/app-slice"
 
 export const ErrorSnackbar = () => {
-  const error = useAppSelector(selectAppError)
+  const error = useAppSelector(selectError)
   const dispatch = useAppDispatch()
 
-  const handleClose = (_: SyntheticEvent<any> | Event, reason?: string) => {
-    if (reason === "clickaway") {
-      return
-    }
+  const handleClose = () => {
     dispatch(setAppErrorAC({ error: null }))
   }
+
   return (
     <Snackbar open={error !== null} autoHideDuration={6000} onClose={handleClose}>
       <Alert onClose={handleClose} severity="error" variant="filled" sx={{ width: "100%" }}>
